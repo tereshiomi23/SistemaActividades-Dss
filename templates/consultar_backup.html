@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial - Pequiven Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            /* El tono azul de la imagen de referencia */
+            --azul-petroleo: #3b526d; 
+            --azul-petroleo-hover: #2d3f54;
+            --blanco: #ffffff;
+            --texto-oscuro: #1a1a1a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: white;
+        }
+
+        /* FONDO CON IMAGEN Y DESENFOQUE */
+        .background-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}"); 
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+
+        .background-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: -1;
+        }
+
+        /* Navbar estilo Cristal */
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .brand { font-weight: 700; letter-spacing: 1px; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 20px; font-size: 0.85rem; font-weight: 600; }
+
+        .main-wrapper {
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* CONTENEDOR DE TABLA GLASSMORPHISM */
+        .container-glass { 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px; 
+            border-radius: 20px; 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); 
+            width: 95%; 
+            max-width: 1200px;
+        }
+
+        h2 { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* BOTÓN AZUL PETRÓLEO */
+        .btn-new {
+            background: var(--azul-petroleo);
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(59, 82, 109, 0.3);
+        }
+
+        .btn-new:hover { 
+            transform: translateY(-2px); 
+            background: var(--azul-petroleo-hover); 
+        }
+
+        /* ESTILO DE LA TABLA */
+        .table-responsive { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            background: var(--azul-petroleo);
+            color: white;
+            padding: 15px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-align: left;
+        }
+
+        th:first-child { border-radius: 8px 0 0 8px; }
+        th:last-child { border-radius: 0 8px 8px 0; }
+
+        td {
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--texto-oscuro);
+            padding: 15px;
+            font-size: 0.9rem;
+            border-top: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+        }
+
+        td:first-child { border-left: 1px solid #ddd; border-radius: 8px 0 0 8px; }
+        td:last-child { border-right: 1px solid #ddd; border-radius: 0 8px 8px 0; }
+
+        tr:hover td { background: #ffffff; }
+
+        .img-thumb {
+            width: 50px; height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        /* Etiqueta con el nuevo azul suave */
+        .badge {
+            background: #dbe4ee; 
+            color: var(--azul-petroleo);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-container"></div>
+    <div class="background-overlay"></div>
+
+    <nav>
+        <div class="brand">PEQUIVEN SOCIAL</div>
+        <div class="nav-links">
+            <a href="/">REGISTRAR</a>
+            <a href="/logout" style="color: #ff8e8e;">SALIR</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="container-glass">
+            <h2>Historial de Actividades</h2>
+            
+            <a href="/" class="btn-new">+ Nueva Actividad</a>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Programa / Tipo</th>
+                            <th>Institución</th>
+                            <th>Beneficiarios</th>
+                            <th>Fotos</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in actividades %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--azul-petroleo);">
+                                {{ a.fecha_actividad.strftime('%d/%m/%Y') }}
+                            </td>
+                            <td>
+                                <span class="badge">{{ a.programa_gestion }}</span><br>
+                                <small style="color: #666;">{{ a.tipo_activity }}</small>
+                            </td>
+                            <td>
+                                <strong>{{ a.nombre_institucion }}</strong><br>
+                                <small>{{ a.descripcion_actividad[:50] }}...</small>
+                            </td>
+                            <td style="text-align: center;"><strong>{{ a.cantidad_beneficiarios }}</strong></td>
+                            <td>
+                                {% if a.foto1 %}
+                                <img src="{{ url_for('static', filename='uploads/' + a.foto1) }}" class="img-thumb" onclick="window.open(this.src)">
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="#" style="text-decoration:none;">📝</a> 
+                                <a href="#" style="text-decoration:none;">🗑️</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;padding:14px 10px 18px;font-size:11px;color:rgba(255,255,255,0.78);font-family:Inter,sans-serif;position:relative;z-index:2;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+</body>
+</html>

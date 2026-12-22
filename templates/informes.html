@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informes mensuales - Desarrollo Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul:#3b526d; --azul-hover:#2d3f54; --texto:#1a1a1a; }
+        *{box-sizing:border-box;}
+        body,html{margin:0;min-height:100vh;font-family:'Inter',sans-serif;color:white;}
+        .bg{position:fixed;inset:0;background:url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}") center/cover no-repeat;z-index:-2;}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(14px);z-index:-1;}
+        nav{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.2);gap:16px;flex-wrap:wrap;}
+        .brand{font-weight:700;letter-spacing:1px;font-size:0.95rem;}
+        .nav-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+        .nav-links a{color:white;text-decoration:none;font-size:0.82rem;font-weight:600;opacity:0.9;}
+        .nav-links a:hover{opacity:1;text-decoration:underline;}
+        .user-pill{font-size:0.75rem;background:rgba(255,255,255,0.15);padding:6px 10px;border-radius:20px;}
+        .wrap{max-width:1350px;margin:28px auto;padding:0 20px 40px;}
+        .panel{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:22px;backdrop-filter:blur(8px);margin-bottom:20px;}
+        h1{margin:0 0 6px;font-size:1.6rem;} .sub{opacity:0.9;margin-bottom:20px;font-size:0.9rem;}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+        label{display:block;font-size:0.7rem;font-weight:700;margin-bottom:6px;text-transform:uppercase;}
+        input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.92);color:#1a1a1a;font-family:'Inter',sans-serif;}
+        textarea{resize:vertical;}
+        .btn{background:var(--azul);color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.8rem;border:none;cursor:pointer;display:inline-block;}
+        .btn:hover{background:var(--azul-hover);} .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.5);color:white;}
+        .btn-sm{padding:6px 10px;font-size:0.72rem;} .btn-danger{background:#a84a4a;}
+        .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px;}
+        .card{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:16px;}
+        .card .label{font-size:0.7rem;text-transform:uppercase;opacity:0.9;}
+        .card .num{font-size:1.8rem;font-weight:700;margin-top:6px;}
+        .card.ok .num{color:#9be3c2;} .card.warn .num{color:#ffd78a;}
+        .table-wrap{overflow-x:auto;}
+        table{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:900px;}
+        th{background:rgba(59,82,109,0.95);color:white;padding:12px 10px;text-align:left;font-size:0.68rem;text-transform:uppercase;}
+        th:first-child{border-radius:8px 0 0 8px;} th:last-child{border-radius:0 8px 8px 0;}
+        td{background:rgba(255,255,255,0.94);color:var(--texto);padding:11px 10px;font-size:0.83rem;vertical-align:top;}
+        td:first-child{border-radius:8px 0 0 8px;} td:last-child{border-radius:0 8px 8px 0;}
+        .muted{color:#666;font-size:0.76rem;}
+        .flash{padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:0.85rem;}
+        .flash-success{background:rgba(46,125,91,0.85);} .flash-danger{background:rgba(196,90,90,0.9);}
+        .inline-form{display:inline;}
+        .section-title{margin:0 0 12px;font-size:1.05rem;}
+        .upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;}
+        .help{font-size:0.75rem;opacity:0.9;margin-top:10px;line-height:1.6;}
+        .pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:0.68rem;font-weight:700;background:#dbe4ee;color:#3b526d;}
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <nav>
+        <div class="brand">PEQUIVEN | DESARROLLO SOCIAL</div>
+        <div class="nav-links">
+            <a href="/dashboard">DASHBOARD</a>
+            <a href="/registrar">REGISTRAR</a>
+            <a href="/consultar">CONSULTAR</a>
+            <a href="/reporte-mensual">REPORTE MENSUAL</a>
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/reporte-anual">CONSOLIDADO ANUAL</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/informes" style="text-decoration:underline;">INFORMES</a>
+            <a href="/resumen-informes">RESUMEN POR SEDE</a>
+            <a href="/informe-de-informes">INFORME DE INFORMES</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','coordinador','coordinador_general','planificador'] %}
+            <a href="/reportes-coordinaciones">REPORTES COORD.</a>
+            {% endif %}
+            <span class="user-pill">{{ session.get('nombre', session.get('username')) }} ({{ session.get('rol') }})</span>
+            <a href="/logout" style="color:#ffb3b3;">SALIR</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}{% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}{% endif %}
+        {% endwith %}
+
+        <h1>Informes mensuales (sedes / complejos)</h1>
+        <div class="sub">SecciÃ³n aparte del registro semanal. AquÃ­ se cargan y consultan los informes mensuales por sede y el consolidado.</div>
+
+        <div class="cards">
+            <div class="card {{ 'ok' if total_informes>0 else 'warn' }}">
+                <div class="label">Informes (filtro actual)</div>
+                <div class="num">{{ total_informes }}</div>
+            </div>
+            {% for c in conteo %}
+            <div class="card">
+                <div class="label">{{ c.sede }}</div>
+                <div class="num" style="font-size:1.4rem;">{{ c.cantidad }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div><strong>¿Ya tienes archivos en la carpeta "informes sede"?</strong><div class="help" style="margin-top:4px;">Regístralos para que aparezcan aquí con mes/año/sede y se puedan filtrar/descargar.</div></div>
+            <a class="btn btn-outline" href="/informes/importar">Importar archivos existentes</a>
+        </div>
+
+        {% if puede_subir %}
+        <div class="panel">
+            <h3 class="section-title">Subir informe</h3>
+            <form method="POST" action="/informes/subir" enctype="multipart/form-data">
+                <div class="upload-grid">
+                    <div>
+                        <label>Mes *</label>
+                        <select name="mes" required>
+                            {% for i in range(1,13) %}
+                            <option value="{{ i }}" {% if filtros.mes == i|string %}selected{% endif %}>{{ meses_nombres[i-1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>AÃ±o *</label>
+                        <input type="number" name="anio" min="2020" max="2100" value="{{ filtros.anio or 2026 }}" required>
+                    </div>
+                    <div>
+                        <label>Sede / Complejo *</label>
+                        <select name="sede" required>
+                            {% for s in sedes %}
+                            <option value="{{ s }}" {% if filtros.sede==s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Tipo *</label>
+                        <select name="tipo" required>
+                            {% for t in tipos_informe %}
+                            <option value="{{ t }}">{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <label>Archivo (PPT/PPTX/PDF/Excel/Word) *</label>
+                        <input type="file" name="archivo" required accept=".ppt,.pptx,.pdf,.xlsx,.xls,.doc,.docx">
+                    </div>
+                    <div>
+                        <label>TÃ­tulo (opcional)</label>
+                        <input type="text" name="titulo" placeholder="Ej: Informe GestiÃ³n Mayo 2026">
+                    </div>
+                    <div>
+                        <label>Observaciones (opcional)</label>
+                        <input type="text" name="observaciones" placeholder="Nota breve">
+                    </div>
+                    <div>
+                        <button class="btn" type="submit">Subir informe</button>
+                    </div>
+                </div>
+            </form>
+            <div class="help">Cada sede/complejo sube su informe mensual. Luego se puede subir el <strong>Consolidado (Todos)</strong> como tipo "Informe consolidado". Los archivos se guardan en la carpeta <code>informes sede</code> del sistema.</div>
+        </div>
+        {% endif %}
+
+        <div class="panel">
+            <h3 class="section-title">Consultar informes</h3>
+            <form method="GET" action="/informes">
+                <div class="grid" style="margin-bottom:14px;">
+                    <div>
+                        <label>Mes</label>
+                        <select name="mes">
+                            <option value="">Todos</option>
+                            {% for i in range(1,13) %}
+                            <option value="{{ i }}" {% if filtros.mes==i|string %}selected{% endif %}>{{ meses_nombres[i-1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>AÃ±o</label>
+                        <select name="anio">
+                            <option value="">Todos</option>
+                            {% for y in years_available %}
+                            <option value="{{ y }}" {% if filtros.anio==y|string %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Sede / Complejo</label>
+                        <select name="sede">
+                            <option value="">Todas</option>
+                            {% for s in sedes %}
+                            <option value="{{ s }}" {% if filtros.sede==s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Tipo</label>
+                        <select name="tipo">
+                            <option value="">Todos</option>
+                            {% for t in tipos_informe %}
+                            <option value="{{ t }}" {% if filtros.tipo==t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:end;">
+                        <button class="btn" type="submit">Filtrar</button>
+                        <a class="btn btn-outline" href="/informes">Limpiar</a>
+                    </div>
+                </div>
+            </form>
+
+            {% if informes %}
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Periodo</th>
+                        <th>Sede / Complejo</th>
+                        <th>Tipo</th>
+                        <th>Informe</th>
+                        <th>Subido por</th>
+                        <th>Fecha carga</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inf in informes %}
+                    <tr>
+                        <td style="white-space:nowrap;font-weight:700;color:var(--azul);">{{ meses_nombres[inf.mes-1] }} {{ inf.anio }}</td>
+                        <td>{{ inf.sede }}</td>
+                        <td><span class="pill">{{ inf.tipo }}</span></td>
+                        <td>
+                            <strong>{{ inf.titulo or inf.nombre_original }}</strong>
+                            <div class="muted">{{ inf.nombre_original }}</div>
+                            {% if inf.observaciones %}<div class="muted">{{ inf.observaciones }}</div>{% endif %}
+                        </td>
+                        <td>{{ inf.usuario.nombre_completo or inf.usuario.nombre_usuario }}</td>
+                        <td style="white-space:nowrap;">{{ inf.creado_en.strftime('%d/%m/%Y %H:%M') if inf.creado_en else '-' }}</td>
+                        <td style="white-space:nowrap;">
+                            <a class="btn btn-sm" href="/informes/archivo/{{ inf.nombre_archivo }}" target="_blank">Ver/Descargar</a>
+                            {% if session.get('rol') in ['administrador','admin'] or inf.usuario_id == session.get('user_id') %}
+                            <form class="inline-form" method="POST" action="/informes/{{ inf.id }}/eliminar" onsubmit="return confirm('Â¿Eliminar este informe?');">
+                                <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <p style="opacity:0.85;">No hay informes cargados para el filtro seleccionado.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align:center;padding:14px 10px 18px;font-size:11px;color:rgba(255,255,255,0.78);font-family:Inter,sans-serif;position:relative;z-index:2;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+</body>
+</html>
+

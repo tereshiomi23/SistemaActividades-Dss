@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Importar informes existentes - Desarrollo Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul:#3b526d; --texto:#1a1a1a; }
+        *{box-sizing:border-box;} body,html{margin:0;min-height:100vh;font-family:'Inter',sans-serif;color:white;}
+        .bg{position:fixed;inset:0;background:url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}") center/cover no-repeat;z-index:-2;}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(14px);z-index:-1;}
+        nav{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.2);gap:16px;flex-wrap:wrap;}
+        .brand{font-weight:700;letter-spacing:1px;font-size:0.95rem;}
+        .nav-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+        .nav-links a{color:white;text-decoration:none;font-size:0.8rem;font-weight:600;opacity:0.9;}
+        .wrap{max-width:1400px;margin:28px auto;padding:0 20px 40px;}
+        .panel{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:22px;backdrop-filter:blur(8px);margin-bottom:20px;}
+        h1{margin:0 0 6px;font-size:1.5rem;} .sub{opacity:0.9;margin-bottom:20px;font-size:0.9rem;line-height:1.5;}
+        .btn{background:var(--azul);color:white;padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.78rem;border:none;cursor:pointer;display:inline-block;}
+        .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.5);color:white;}
+        table{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:1100px;}
+        th{background:rgba(59,82,109,0.95);color:white;padding:10px 8px;text-align:left;font-size:0.67rem;text-transform:uppercase;}
+        td{background:rgba(255,255,255,0.94);color:var(--texto);padding:10px 8px;font-size:0.8rem;vertical-align:middle;}
+        input,select{width:100%;padding:8px;border-radius:6px;border:1px solid #bbb;font-family:'Inter',sans-serif;font-size:0.8rem;}
+        .table-wrap{overflow-x:auto;}
+        .flash{padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:0.85rem;}
+        .flash-success{background:rgba(46,125,91,0.85);} .flash-danger{background:rgba(196,90,90,0.9);}
+        .muted{font-size:0.78rem;color:#555;}
+    </style>
+</head>
+<body>
+    <div class="bg"></div><div class="overlay"></div>
+    <nav>
+        <div class="brand">PEQUIVEN | DESARROLLO SOCIAL</div>
+        <div class="nav-links">
+            <a href="/dashboard">DASHBOARD</a>
+            <a href="/informes">INFORMES</a>
+            <a href="/reportes-coordinaciones">REPORTES COORD.</a>
+            <a href="/logout" style="color:#ffb3b3;">SALIR</a>
+        </div>
+    </nav>
+    <div class="wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}{% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}{% endif %}
+        {% endwith %}
+
+        <h1>Importar informes existentes</h1>
+        <div class="sub">Estos archivos ya están en la carpeta <code>informes sede</code> pero no están registrados en el sistema. Revisa/ajusta mes, año, sede y tipo, luego pulsa "Registrar". Así quedan disponibles para filtrar y descargar en la sección INFORMES.</div>
+
+        <div class="panel">
+            <div style="margin-bottom:12px;">
+                <a class="btn btn-outline" href="/informes">← Volver a Informes</a>
+            </div>
+            {% if archivos %}
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Archivo (en carpeta)</th>
+                        <th>Mes</th>
+                        <th>Año</th>
+                        <th>Sede / Complejo</th>
+                        <th>Tipo</th>
+                        <th>Título</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in archivos %}
+                    <tr>
+                        <form method="POST" action="/informes/importar">
+                        <td>
+                            <strong>{{ a.nombre }}</strong>
+                            <input type="hidden" name="nombre_archivo" value="{{ a.nombre }}">
+                        </td>
+                        <td style="min-width:130px;">
+                            <select name="mes">
+                                {% for i in range(1,13) %}
+                                <option value="{{ i }}" {% if i==a.mes %}selected{% endif %}>{{ meses_nombres[i-1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td style="min-width:90px;"><input type="number" name="anio" value="{{ a.anio }}" min="2020" max="2100"></td>
+                        <td style="min-width:220px;">
+                            <select name="sede">
+                                {% for s in sedes %}
+                                <option value="{{ s }}" {% if s==a.sede %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td style="min-width:180px;">
+                            <select name="tipo">
+                                {% for t in tipos_informe %}
+                                <option value="{{ t }}" {% if t==a.tipo %}selected{% endif %}>{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td style="min-width:220px;"><input type="text" name="titulo" value="{{ a.titulo }}"></td>
+                        <td><button class="btn" type="submit">Registrar</button></td>
+                        </form>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <p style="opacity:0.9;">No hay archivos pendientes por registrar en la carpeta <code>informes sede</code>. (Los subdirectorios, como <code>reportes_coordinaciones</code>, se manejan en su propia sección).</p>
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align:center;padding:14px 10px 18px;font-size:11px;color:rgba(255,255,255,0.78);font-family:Inter,sans-serif;position:relative;z-index:2;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+</body>
+</html>

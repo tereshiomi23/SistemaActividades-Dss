@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar actividades - Desarrollo Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul:#3b526d; --azul-hover:#2d3f54; --texto:#1a1a1a; }
+        *{box-sizing:border-box;}
+        body,html{margin:0;min-height:100vh;font-family:'Inter',sans-serif;color:white;}
+        .bg{position:fixed;inset:0;background:url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}") center/cover no-repeat;z-index:-2;}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(14px);z-index:-1;}
+        nav{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.2);gap:16px;flex-wrap:wrap;}
+        .brand{font-weight:700;letter-spacing:1px;font-size:0.95rem;}
+        .nav-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+        .nav-links a{color:white;text-decoration:none;font-size:0.82rem;font-weight:600;opacity:0.9;}
+        .nav-links a:hover{opacity:1;text-decoration:underline;}
+        .user-pill{font-size:0.75rem;background:rgba(255,255,255,0.15);padding:6px 10px;border-radius:20px;}
+        .wrap{max-width:1400px;margin:28px auto;padding:0 20px 40px;}
+        .panel{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:22px;backdrop-filter:blur(8px);margin-bottom:20px;}
+        h2{margin:0 0 16px;font-size:1.3rem;}
+        .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;}
+        label{display:block;font-size:0.7rem;font-weight:700;margin-bottom:6px;text-transform:uppercase;}
+        input,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.92);color:#1a1a1a;font-family:'Inter',sans-serif;}
+        .btn{background:var(--azul);color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.8rem;border:none;cursor:pointer;display:inline-block;}
+        .btn:hover{background:var(--azul-hover);}
+        .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.5);}
+        .btn-sm{padding:6px 10px;font-size:0.72rem;}
+        .btn-danger{background:#a84a4a;}
+        .actions-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+        .summary{font-size:0.85rem;opacity:0.95;margin-left:auto;}
+        .table-wrap{overflow-x:auto;}
+        table{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:1100px;}
+        th{background:rgba(59,82,109,0.95);color:white;padding:12px 10px;text-align:left;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.5px;}
+        th:first-child{border-radius:8px 0 0 8px;} th:last-child{border-radius:0 8px 8px 0;}
+        td{background:rgba(255,255,255,0.94);color:var(--texto);padding:12px 10px;font-size:0.82rem;vertical-align:top;}
+        td:first-child{border-radius:8px 0 0 8px;} td:last-child{border-radius:0 8px 8px 0;}
+        .badge{display:inline-block;padding:4px 9px;border-radius:20px;font-size:0.66rem;font-weight:700;text-transform:uppercase;}
+        .b-programada{background:#fff3cd;color:#8a6508;} .b-realizada{background:#d4edda;color:#1f6b41;} .b-suspendida{background:#f8d7da;color:#9a3a44;}
+        .muted{color:#666;font-size:0.76rem;}
+        .thumb{width:46px;height:46px;object-fit:cover;border-radius:5px;border:1px solid #ccc;margin-right:4px;cursor:pointer;}
+        .flash{padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:0.85rem;}
+        .flash-success{background:rgba(46,125,91,0.85);} .flash-danger{background:rgba(196,90,90,0.9);}
+        .empty{padding:24px;text-align:center;opacity:0.9;}
+        .inline-form{display:inline;}
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <nav>
+        <div class="brand">PEQUIVEN | DESARROLLO SOCIAL</div>
+        <div class="nav-links">
+            <a href="/dashboard">DASHBOARD</a>
+            <a href="/registrar">REGISTRAR</a>
+            <a href="/consultar" style="text-decoration:underline;">CONSULTAR</a>
+            <a href="/reporte-mensual">REPORTE MENSUAL</a>
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/reporte-anual">CONSOLIDADO ANUAL</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/informes">INFORMES</a>
+            <a href="/resumen-informes">RESUMEN POR SEDE</a>
+            <a href="/informe-de-informes">INFORME DE INFORMES</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','coordinador','coordinador_general','planificador'] %}
+            <a href="/reportes-coordinaciones">REPORTES COORD.</a>
+            {% endif %}
+            <span class="user-pill">{{ session.get('nombre', session.get('username')) }} ({{ session.get('rol') }})</span>
+            <a href="/logout" style="color:#ffb3b3;">SALIR</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="panel">
+            <h2>Consultar actividades</h2>
+            <form method="GET" action="/consultar">
+                <div class="filters">
+                    <div>
+                        <label>Programa</label>
+                        <select name="programa">
+                            <option value="">Todos</option>
+                            {% for p in programas %}
+                            <option value="{{ p }}" {% if filtros.programa==p %}selected{% endif %}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Estado</label>
+                        <select name="estado">
+                            <option value="">Todos</option>
+                            {% for e in estados %}
+                            <option value="{{ e }}" {% if filtros.estado==e %}selected{% endif %}>{{ e }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Desde</label>
+                        <input type="date" name="desde" value="{{ filtros.desde }}">
+                    </div>
+                    <div>
+                        <label>Hasta</label>
+                        <input type="date" name="hasta" value="{{ filtros.hasta }}">
+                    </div>
+                    <div>
+                        <label>Acceso rÃ¡pido</label>
+                        <select name="semana">
+                            <option value="">--</option>
+                            <option value="actual" {% if filtros.semana=='actual' %}selected{% endif %}>Semana actual</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn" type="submit">Filtrar</button>
+                        <a class="btn btn-outline" href="/consultar">Limpiar</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="actions-bar">
+                <a class="btn" href="/registrar">+ Nueva actividad</a>
+                <span class="summary">Mostrando <strong>{{ actividades|length }}</strong> actividad(es)</span>
+            </div>
+
+            {% if actividades %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Programa / Actividad</th>
+                            <th>InstituciÃ³n / Lugar</th>
+                            <th>QuÃ© se harÃ¡ / DescripciÃ³n</th>
+                            <th>Benef.</th>
+                            <th>Recursos entregados</th>
+                            <th>Estado</th>
+                            <th>Fotos</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in actividades %}
+                        <tr>
+                            <td style="white-space:nowrap;font-weight:700;color:var(--azul);">{{ a.fecha_actividad.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                <strong>{{ a.programa_gestion }}</strong>
+                                <div class="muted">{{ a.tipo_actividad }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ a.nombre_institucion }}</strong>
+                                <div class="muted">{{ a.direccion }}</div>
+                            </td>
+                            <td>
+                                <div>{{ a.descripcion_actividad[:140] }}{% if a.descripcion_actividad|length > 140 %}...{% endif %}</div>
+                                {% if a.personal_asistio %}<div class="muted" style="margin-top:4px;"><strong>Responsables:</strong> {{ a.personal_asistio[:80] }}{% if a.personal_asistio|length > 80 %}...{% endif %}</div>{% endif %}
+                            </td>
+                            <td style="text-align:center;font-weight:700;">{{ a.cantidad_beneficiarios or 0 }}</td>
+                            <td>{{ a.recursos_entregados or '-' }}</td>
+                            <td><span class="badge b-{{ a.estado|lower }}">{{ a.estado }}</span></td>
+                            <td style="white-space:nowrap;">
+                                {% if a.foto1 %}<img src="{{ url_for('static', filename='uploads/' + a.foto1) }}" class="thumb" onclick="window.open(this.src)">{% endif %}
+                                {% if a.foto2 %}<img src="{{ url_for('static', filename='uploads/' + a.foto2) }}" class="thumb" onclick="window.open(this.src)">{% endif %}
+                                {% if a.foto3 %}<img src="{{ url_for('static', filename='uploads/' + a.foto3) }}" class="thumb" onclick="window.open(this.src)">{% endif %}
+                                {% if not a.foto1 and not a.foto2 and not a.foto3 %}<span class="muted">-</span>{% endif %}
+                            </td>
+                            <td style="white-space:nowrap;">
+                                <a class="btn btn-sm" href="/actividad/{{ a.id }}/editar">Editar</a>
+                                {% if session.get('rol') in ['administrador','admin'] %}
+                                <form class="inline-form" method="POST" action="/actividad/{{ a.id }}/eliminar" onsubmit="return confirm('Â¿Eliminar esta actividad?');">
+                                    <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="empty">No se encontraron actividades con los filtros seleccionados.</div>
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align:center;padding:14px 10px 18px;font-size:11px;color:rgba(255,255,255,0.78);font-family:Inter,sans-serif;position:relative;z-index:2;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - Desarrollo Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul:#3b526d; --azul2:#007bff; }
+        *{box-sizing:border-box;}
+        body,html{height:100%;margin:0;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;}
+        .bg{position:fixed;inset:0;background:url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}") center/cover no-repeat;z-index:-2;}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.25);z-index:-1;}
+        .card{background:rgba(255,255,255,0.30);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);padding:44px 38px;border-radius:16px;border:1px solid rgba(255,255,255,0.4);box-shadow:0 15px 35px rgba(0,0,0,0.25);width:100%;max-width:400px;text-align:center;}
+        .logo-title{color:#fff;font-size:0.78rem;letter-spacing:1.2px;font-weight:700;margin-bottom:6px;text-transform:uppercase;opacity:0.95;}
+        h2{color:#fff;margin:0 0 26px;font-weight:700;font-size:28px;text-shadow:0 2px 4px rgba(0,0,0,0.2);}
+        .form-group{margin-bottom:16px;text-align:left;}
+        label{display:block;color:#fff;font-size:0.72rem;font-weight:700;margin-bottom:6px;text-transform:uppercase;}
+        input{width:100%;padding:13px 14px;border:1px solid rgba(255,255,255,0.5);border-radius:8px;background:rgba(255,255,255,0.92);font-size:15px;color:#333;}
+        input:focus{outline:none;background:#fff;box-shadow:0 0 0 4px rgba(59,82,109,0.2);}
+        button{width:100%;background:var(--azul);color:white;padding:14px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:15px;margin-top:10px;transition:.25s;box-shadow:0 4px 15px rgba(59,82,109,0.3);}
+        button:hover{background:#2d3f54;transform:translateY(-1px);}
+        .alert{background:rgba(196,90,90,0.9);color:white;padding:10px;border-radius:8px;margin-bottom:16px;font-size:13px;}
+        .hint{margin-top:18px;font-size:11px;color:rgba(255,255,255,0.85);line-height:1.6;}
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <div class="card">
+        <div class="logo-title">Pequiven · Gerencia de Desarrollo Social</div>
+        <h2>Iniciar sesión</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" name="username" placeholder="Ingrese su usuario" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" placeholder="Ingrese su contraseña" required>
+            </div>
+            <button type="submit">Entrar</button>
+        </form>
+        <div class="hint">Acceso para gerente y coordinadores. <br>Si no tiene usuario, solicítelo al administrador.</div>
+        <div style="margin-top:18px;font-size:10px;color:rgba(255,255,255,0.72);letter-spacing:0.2px;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+    </div>
+</body>
+</html>

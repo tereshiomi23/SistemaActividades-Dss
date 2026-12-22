@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consolidado anual / Indicadores - Desarrollo Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul:#3b526d; --azul-hover:#2d3f54; --texto:#1a1a1a; }
+        *{box-sizing:border-box;}
+        body,html{margin:0;min-height:100vh;font-family:'Inter',sans-serif;color:white;}
+        .bg{position:fixed;inset:0;background:url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}") center/cover no-repeat;z-index:-2;}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(14px);z-index:-1;}
+        nav{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.2);gap:16px;flex-wrap:wrap;}
+        .brand{font-weight:700;letter-spacing:1px;font-size:0.95rem;}
+        .nav-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+        .nav-links a{color:white;text-decoration:none;font-size:0.8rem;font-weight:600;opacity:0.9;}
+        .nav-links a:hover{opacity:1;text-decoration:underline;}
+        .user-pill{font-size:0.75rem;background:rgba(255,255,255,0.15);padding:6px 10px;border-radius:20px;}
+        .wrap{max-width:1600px;margin:28px auto;padding:0 20px 40px;}
+        .panel{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:22px;backdrop-filter:blur(8px);margin-bottom:20px;}
+        h1{margin:0 0 6px;font-size:1.6rem;}
+        .sub{opacity:0.9;margin-bottom:20px;font-size:0.9rem;}
+        .filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;}
+        label{display:block;font-size:0.7rem;font-weight:700;margin-bottom:6px;text-transform:uppercase;}
+        select,input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.92);color:#1a1a1a;font-family:'Inter',sans-serif;}
+        .btn{background:var(--azul);color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.8rem;border:none;cursor:pointer;display:inline-block;}
+        .btn:hover{background:var(--azul-hover);} .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.5);}
+        .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:22px;}
+        .card{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:20px;}
+        .card .label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.8px;opacity:0.9;}
+        .card .num{font-size:2rem;font-weight:700;margin-top:6px;}
+        .card.verde .num{color:#9be3c2;} .card.ambar .num{color:#ffd78a;}
+        table{width:100%;border-collapse:separate;border-spacing:0 5px;min-width:1200px;}
+        th{background:rgba(59,82,109,0.95);color:white;padding:10px 6px;text-align:center;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.3px;}
+        th.left{text-align:left;}
+        th:first-child{border-radius:8px 0 0 8px;} th:last-child{border-radius:0 8px 8px 0;}
+        td{background:rgba(255,255,255,0.94);color:var(--texto);padding:9px 6px;font-size:0.76rem;vertical-align:middle;text-align:center;}
+        td.left{text-align:left;}
+        td:first-child{border-radius:8px 0 0 8px;} td:last-child{border-radius:0 8px 8px 0;}
+        .prog-head td{background:rgba(219,228,238,0.98);font-weight:700;color:var(--azul);}
+        .tipo-row td.left{padding-left:20px;color:#444;}
+        .total-row td{background:rgba(59,82,109,0.92);color:white;font-weight:700;}
+        .muted{color:#666;font-size:0.72rem;}
+        .table-wrap{overflow-x:auto;}
+        .section-title{margin:0 0 12px;font-size:1.05rem;}
+        .note{font-size:0.78rem;opacity:0.9;margin-top:10px;line-height:1.6;}
+        .pct{font-weight:700;}
+        .pct.good{color:#1f6b41;} .pct.mid{color:#8a6508;} .pct.low{color:#a33;}
+        @media print {
+            body{background:white;color:#111;}
+            .bg,.overlay,nav,.no-print{display:none !important;}
+            .panel,.card{background:white;color:#111;border:1px solid #ccc;box-shadow:none;backdrop-filter:none;}
+            th{background:#3b526d !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+            .wrap{max-width:100%;margin:0;padding:0;}
+            .card .num{color:#111 !important;}
+        }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <nav>
+        <div class="brand">PEQUIVEN | DESARROLLO SOCIAL</div>
+        <div class="nav-links">
+            <a href="/dashboard">DASHBOARD</a>
+            <a href="/registrar">REGISTRAR</a>
+            <a href="/consultar">CONSULTAR</a>
+            <a href="/reporte-mensual">REPORTE MENSUAL</a>
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/reporte-anual" style="text-decoration:underline;">CONSOLIDADO ANUAL</a>
+            <a href="/informes">INFORMES</a>
+            <a href="/resumen-informes">RESUMEN POR SEDE</a>
+            <a href="/informe-de-informes">INFORME DE INFORMES</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','coordinador','coordinador_general','planificador'] %}
+            <a href="/reportes-coordinaciones">REPORTES COORD.</a>
+            {% endif %}
+            <span class="user-pill">{{ session.get('nombre', session.get('username')) }} ({{ session.get('rol') }})</span>
+            <a href="/logout" style="color:#ffb3b3;">SALIR</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        <h1>Consolidado anual e indicadores de gestión</h1>
+        <div class="sub">Año <strong>{{ anio }}</strong> — registro anual por programa con cantidad mensual de actividades, beneficiarios e indicador de cumplimiento.</div>
+
+        <div class="panel no-print">
+            <form method="GET" action="/reporte-anual" class="filters">
+                <div>
+                    <label>Año</label>
+                    <select name="anio">
+                        {% for y in years_available %}
+                        <option value="{{ y }}" {% if y==anio %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="btn" type="submit">Ver consolidado</button>
+                <button class="btn btn-outline" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+                <a class="btn btn-outline" href="/exportar-anual.csv?anio={{ anio }}">Exportar CSV</a>
+            </form>
+        </div>
+
+        <div class="grid-cards">
+            <div class="card"><div class="label">Actividades (año)</div><div class="num">{{ total_general.total }}</div></div>
+            <div class="card verde"><div class="label">Realizadas</div><div class="num">{{ total_general.realizadas }}</div></div>
+            <div class="card ambar"><div class="label">Programadas</div><div class="num">{{ total_general.planificadas }}</div></div>
+            <div class="card"><div class="label">Beneficiarios</div><div class="num">{{ total_general.beneficiarios }}</div></div>
+            <div class="card">
+                <div class="label">% Cumplimiento</div>
+                <div class="num">
+                    {% if total_general.total > 0 %}
+                        {{ ((total_general.realizadas / total_general.total) * 100) | round(0) | int }}%
+                    {% else %}0%{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3 class="section-title">Registro anual por programa (cantidad de actividades por mes)</h3>
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Programa / Actividad</th>
+                        {% for m in meses_nombres %}<th>{{ m }}</th>{% endfor %}
+                        <th>Plan.</th>
+                        <th>Real.</th>
+                        <th>Total</th>
+                        <th>% Cump.</th>
+                        <th>Benef.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resumen %}
+                    <tr class="prog-head">
+                        <td class="left">{{ r.programa }}</td>
+                        {% for m in r.meses %}<td title="Realizadas/Total">{{ m.realizadas }}{% if m.total and m.total != m.realizadas %}<span class="muted">/{{ m.total }}</span>{% endif %}</td>{% endfor %}
+                        <td>{{ r.total.planificadas }}</td>
+                        <td>{{ r.total.realizadas }}</td>
+                        <td>{{ r.total.total }}</td>
+                        <td>
+                            {% if r.total.total > 0 %}
+                            {% set pct = ((r.total.realizadas / r.total.total) * 100) | round(0) | int %}
+                            <span class="pct {{ 'good' if pct>=80 else ('mid' if pct>=50 else 'low') }}">{{ pct }}%</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ r.total.beneficiarios }}</td>
+                    </tr>
+                    {% for t in r.tipos %}
+                    {% if (r.tipos|length > 1) or (t.tipo != r.programa) %}
+                    {% if t.total.total > 0 or t.total.beneficiarios > 0 %}
+                    <tr class="tipo-row">
+                        <td class="left">— {{ t.tipo }}</td>
+                        {% for m in t.meses %}<td>{{ m.realizadas if m.realizadas else (m.total if m.total else '') }}</td>{% endfor %}
+                        <td>{{ t.total.planificadas }}</td>
+                        <td>{{ t.total.realizadas }}</td>
+                        <td>{{ t.total.total }}</td>
+                        <td>
+                            {% if t.total.total > 0 %}
+                            {% set pct = ((t.total.realizadas / t.total.total) * 100) | round(0) | int %}
+                            <span class="pct {{ 'good' if pct>=80 else ('mid' if pct>=50 else 'low') }}">{{ pct }}%</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ t.total.beneficiarios }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td class="left">TOTAL GENERAL</td>
+                        {% for m in totales_mes %}<td>{{ m.realizadas }}{% if m.total and m.total != m.realizadas %}<span style="opacity:.75;font-size:0.7em;">/{{ m.total }}</span>{% endif %}</td>{% endfor %}
+                        <td>{{ total_general.planificadas }}</td>
+                        <td>{{ total_general.realizadas }}</td>
+                        <td>{{ total_general.total }}</td>
+                        <td>
+                            {% if total_general.total > 0 %}
+                                {{ ((total_general.realizadas / total_general.total) * 100) | round(0) | int }}%
+                            {% else %}0%{% endif %}
+                        </td>
+                        <td>{{ total_general.beneficiarios }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="note">
+                <strong>Indicadores de gestión:</strong> cada celda mensual muestra <strong>actividades realizadas</strong> (y “/total” cuando hay programadas no realizadas).<br>
+                <strong>% Cumplimiento</strong> = Realizadas / Total de actividades registradas × 100. &nbsp;|&nbsp; <strong>Plan.</strong> = programadas, <strong>Real.</strong> = realizadas.<br>
+                Para un consolidado real, cargue las actividades por mes con su estado (Programada/Realizada) y beneficiarios.
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3 class="section-title">Detalle mensual (indicadores)</h3>
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Mes</th>
+                        <th>Programadas</th>
+                        <th>Realizadas</th>
+                        <th>Suspendidas</th>
+                        <th>Total</th>
+                        <th>% Cumplimiento</th>
+                        <th>Beneficiarios</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in range(12) %}
+                    <tr>
+                        <td class="left">{{ meses_nombres_full[i] }}</td>
+                        <td>{{ totales_mes[i].planificadas }}</td>
+                        <td>{{ totales_mes[i].realizadas }}</td>
+                        <td>{{ totales_mes[i].suspendidas }}</td>
+                        <td>{{ totales_mes[i].total }}</td>
+                        <td>
+                            {% if totales_mes[i].total > 0 %}
+                            {% set pct = ((totales_mes[i].realizadas / totales_mes[i].total) * 100) | round(0) | int %}
+                            <span class="pct {{ 'good' if pct>=80 else ('mid' if pct>=50 else 'low') }}">{{ pct }}%</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ totales_mes[i].beneficiarios }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td class="left">TOTAL {{ anio }}</td>
+                        <td>{{ total_general.planificadas }}</td>
+                        <td>{{ total_general.realizadas }}</td>
+                        <td>{{ total_general.suspendidas }}</td>
+                        <td>{{ total_general.total }}</td>
+                        <td>{% if total_general.total > 0 %}{{ ((total_general.realizadas / total_general.total) * 100) | round(0) | int }}%{% else %}0%{% endif %}</td>
+                        <td>{{ total_general.beneficiarios }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    <div style="text-align:center;padding:14px 10px 18px;font-size:11px;color:rgba(255,255,255,0.78);font-family:Inter,sans-serif;position:relative;z-index:2;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+</body>
+</html>

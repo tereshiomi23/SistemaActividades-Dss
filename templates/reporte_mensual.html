@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte mensual - Desarrollo Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul:#3b526d; --azul-hover:#2d3f54; --texto:#1a1a1a; }
+        *{box-sizing:border-box;}
+        body,html{margin:0;min-height:100vh;font-family:'Inter',sans-serif;color:white;}
+        .bg{position:fixed;inset:0;background:url("{{ url_for('static', filename='fondo_desarrollo_social.jpg') }}") center/cover no-repeat;z-index:-2;}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(14px);z-index:-1;}
+        nav{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.2);gap:16px;flex-wrap:wrap;}
+        .brand{font-weight:700;letter-spacing:1px;font-size:0.95rem;}
+        .nav-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+        .nav-links a{color:white;text-decoration:none;font-size:0.82rem;font-weight:600;opacity:0.9;}
+        .nav-links a:hover{opacity:1;text-decoration:underline;}
+        .user-pill{font-size:0.75rem;background:rgba(255,255,255,0.15);padding:6px 10px;border-radius:20px;}
+        .wrap{max-width:1300px;margin:28px auto;padding:0 20px 40px;}
+        .panel{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:22px;backdrop-filter:blur(8px);margin-bottom:20px;}
+        h1{margin:0 0 6px;font-size:1.6rem;}
+        .sub{opacity:0.9;margin-bottom:20px;font-size:0.9rem;}
+        .filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;}
+        label{display:block;font-size:0.7rem;font-weight:700;margin-bottom:6px;text-transform:uppercase;}
+        select,input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.92);color:#1a1a1a;font-family:'Inter',sans-serif;}
+        .btn{background:var(--azul);color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.8rem;border:none;cursor:pointer;display:inline-block;}
+        .btn:hover{background:var(--azul-hover);}
+        .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.5);}
+        .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:22px;}
+        .card{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:20px;}
+        .card .label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.8px;opacity:0.9;}
+        .card .num{font-size:2rem;font-weight:700;margin-top:6px;}
+        .card.verde .num{color:#9be3c2;} .card.ambar .num{color:#ffd78a;}
+        table{width:100%;border-collapse:separate;border-spacing:0 6px;}
+        th{background:rgba(59,82,109,0.95);color:white;padding:12px 10px;text-align:left;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.5px;}
+        th:first-child{border-radius:8px 0 0 8px;} th:last-child{border-radius:0 8px 8px 0;}
+        td{background:rgba(255,255,255,0.94);color:var(--texto);padding:11px 10px;font-size:0.83rem;vertical-align:top;}
+        td:first-child{border-radius:8px 0 0 8px;} td:last-child{border-radius:0 8px 8px 0;}
+        .muted{color:#666;font-size:0.76rem;}
+        .right{text-align:right;}
+        .center{text-align:center;}
+        .prog-head td{background:rgba(219,228,238,0.98);font-weight:700;color:var(--azul);}
+        .total-row td{background:rgba(59,82,109,0.92);color:white;font-weight:700;}
+        .badge{display:inline-block;padding:4px 9px;border-radius:20px;font-size:0.66rem;font-weight:700;text-transform:uppercase;}
+        .b-programada{background:#fff3cd;color:#8a6508;} .b-realizada{background:#d4edda;color:#1f6b41;} .b-suspendida{background:#f8d7da;color:#9a3a44;}
+        .table-wrap{overflow-x:auto;}
+        .section-title{margin:0 0 12px;font-size:1.05rem;}
+        .print-note{font-size:0.78rem;opacity:0.85;margin-top:10px;}
+        @media print {
+            body{background:white;color:#111;}
+            .bg,.overlay,nav,.no-print{display:none !important;}
+            .panel,.card{background:white;color:#111;border:1px solid #ccc;box-shadow:none;backdrop-filter:none;}
+            th{background:#3b526d !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+            .card .num{color:#1a1a1a !important;}
+            .wrap{max-width:100%;margin:0;padding:0;}
+        }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <nav>
+        <div class="brand">PEQUIVEN | DESARROLLO SOCIAL</div>
+        <div class="nav-links">
+            <a href="/dashboard">DASHBOARD</a>
+            <a href="/registrar">REGISTRAR</a>
+            <a href="/consultar">CONSULTAR</a>
+            <a href="/reporte-mensual" style="text-decoration:underline;">REPORTE MENSUAL</a>
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/reporte-anual">CONSOLIDADO ANUAL</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','gerente','coordinador_general'] %}
+            <a href="/informes">INFORMES</a>
+            <a href="/resumen-informes">RESUMEN POR SEDE</a>
+            <a href="/informe-de-informes">INFORME DE INFORMES</a>
+            {% endif %}
+            {% if session.get('rol') in ['administrador','admin','coordinador','coordinador_general','planificador'] %}
+            <a href="/reportes-coordinaciones">REPORTES COORD.</a>
+            {% endif %}
+            <span class="user-pill">{{ session.get('nombre', session.get('username')) }} ({{ session.get('rol') }})</span>
+            <a href="/logout" style="color:#ffb3b3;">SALIR</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        <h1>Reporte mensual de gestiÃ³n</h1>
+        <div class="sub">PerÃ­odo: <strong>{{ meses_nombres[mes-1] }} {{ anio }}</strong> ({{ desde.strftime('%d/%m/%Y') }} al {{ hasta.strftime('%d/%m/%Y') }})</div>
+
+        <div class="panel no-print">
+            <form method="GET" action="/reporte-mensual" class="filters">
+                <div>
+                    <label>Mes</label>
+                    <select name="mes">
+                        {% for i in range(1,13) %}
+                        <option value="{{ i }}" {% if i==mes %}selected{% endif %}>{{ meses_nombres[i-1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>AÃ±o</label>
+                    <input type="number" name="anio" value="{{ anio }}" min="2020" max="2100" style="width:110px;">
+                </div>
+                <button class="btn" type="submit">Ver reporte</button>
+                <button class="btn btn-outline" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+            </form>
+        </div>
+
+        <div class="grid-cards">
+            <div class="card"><div class="label">Actividades del mes</div><div class="num">{{ total_actividades }}</div></div>
+            <div class="card verde"><div class="label">Realizadas</div><div class="num">{{ total_realizadas }}</div></div>
+            <div class="card ambar"><div class="label">Programadas</div><div class="num">{{ total_programadas }}</div></div>
+            <div class="card"><div class="label">Beneficiarios atendidos</div><div class="num">{{ total_beneficiarios }}</div></div>
+        </div>
+
+        <div class="panel">
+            <h3 class="section-title">Resumen por programa (base para informe)</h3>
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Programa / Tipo de actividad</th>
+                        <th class="center">Planificadas</th>
+                        <th class="center">Realizadas</th>
+                        <th class="center">Suspendidas</th>
+                        <th class="center">Total</th>
+                        <th class="center">Beneficiarios</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resumen %}
+                    <tr class="prog-head">
+                        <td>{{ r.programa }}</td>
+                        <td class="center">{{ r.programadas }}</td>
+                        <td class="center">{{ r.realizadas }}</td>
+                        <td class="center">{{ r.suspendidas }}</td>
+                        <td class="center">{{ r.total }}</td>
+                        <td class="center">{{ r.beneficiarios }}</td>
+                    </tr>
+                    {% for t in r.por_tipo %}
+                    {% if (t.planificadas or t.realizadas or t.suspendidas or t.beneficiarios) and not (r.por_tipo|length == 1 and t.tipo == r.programa) %}
+                    <tr>
+                        <td style="padding-left:22px;">â€” {{ t.tipo }}</td>
+                        <td class="center">{{ t.planificadas }}</td>
+                        <td class="center">{{ t.realizadas }}</td>
+                        <td class="center">{{ t.suspendidas }}</td>
+                        <td class="center">{{ t.planificadas + t.realizadas + t.suspendidas }}</td>
+                        <td class="center">{{ t.beneficiarios }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td>TOTAL GENERAL</td>
+                        <td class="center">{{ total_programadas }}</td>
+                        <td class="center">{{ total_realizadas }}</td>
+                        <td class="center">{{ total_actividades - total_realizadas - total_programadas }}</td>
+                        <td class="center">{{ total_actividades }}</td>
+                        <td class="center">{{ total_beneficiarios }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="print-note">Sugerencia: use "Imprimir / Guardar PDF" para anexar este resumen al informe mensual.</div>
+        </div>
+
+        <div class="panel">
+            <h3 class="section-title">Detalle de actividades del mes</h3>
+            {% if actividades %}
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Programa</th>
+                        <th>Tipo</th>
+                        <th>InstituciÃ³n / Lugar</th>
+                        <th>DescripciÃ³n</th>
+                        <th>Benef.</th>
+                        <th>Recursos</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in actividades %}
+                    <tr>
+                        <td style="white-space:nowrap;">{{ a.fecha_actividad.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ a.programa_gestion }}</td>
+                        <td>{{ a.tipo_actividad }}</td>
+                        <td><strong>{{ a.nombre_institucion }}</strong><div class="muted">{{ a.direccion }}</div></td>
+                        <td>{{ a.descripcion_actividad[:160] }}{% if a.descripcion_actividad|length > 160 %}...{% endif %}</td>
+                        <td class="center">{{ a.cantidad_beneficiarios or 0 }}</td>
+                        <td>{{ a.recursos_entregados or '-' }}</td>
+                        <td><span class="badge b-{{ a.estado|lower }}">{{ a.estado }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <p style="opacity:0.85;">No hay actividades registradas en este mes.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align:center;padding:14px 10px 18px;font-size:11px;color:rgba(255,255,255,0.78);font-family:Inter,sans-serif;position:relative;z-index:2;">2026 Pequiven · Desarrollo: Ing Josmary Teresa Pulgar S</div>
+</body>
+</html>
+
+
+
