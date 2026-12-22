@@ -6,6 +6,7 @@ import zipfile
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+from indicadores import calcular_kpis_y_consejos
 
 app = Flask(__name__, instance_relative_config=True)
 app.secret_key = os.environ.get('SECRET_KEY', 'pequiven_sistema_seguro_2026')
@@ -1430,6 +1431,27 @@ def resumen_informes():
         sedes_base=sedes_base,
     )
 
+@app.route('/indicadores')
+def indicadores():
+    if not login_required():
+        return redirect(url_for('login'))
+    if not puede_ver_consolidados():
+        flash('No tiene permiso para ver esta sección.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    hoy = date.today()
+    anio = int(request.args.get('anio', hoy.year))
+    periodo = request.args.get('periodo', 'trimestre')  # mes | trimestre | semestre | anual
+    valor = int(request.args.get('valor', (hoy.month - 1) // 3 + 1))
+
+    desde, hasta, etiqueta = rango_periodo(anio, periodo, valor)
+    acts = Actividades.query.filter(
+        Actividades.fecha_actividad >= desde,
+        Actividades.fecha_actividad <= hasta
+    ).all()
+
+    data = calcular_kpis_y_consejos(acts, hoy=hoy)
+    return render_template('indicadores.html', data=data, etiqueta=etiqueta, anio=anio, periodo=periodo, valor=valor)
 @app.errorhandler(413)
 def archivo_muy_grande(e):
     flash('El archivo es demasiado grande. Límite actual: 100 MB.', 'danger')

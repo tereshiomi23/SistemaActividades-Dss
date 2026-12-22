@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indicadores de Gestión - Desarrollo Social</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body { background-color: #f4f6f9; }
+        .kpi-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.15s ease;
+        }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-value { font-size: 2rem; font-weight: 700; }
+        .consejo-item {
+            border-left: 4px solid #0d6efd;
+            background: #f8fbff;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">Pequiven · Desarrollo Social</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('dashboard') }}">Inicio</a>
+                <a class="nav-link" href="{{ url_for('resumen_informes') }}">Resumen Informes</a>
+                <a class="nav-link active" href="{{ url_for('indicadores') }}">Indicadores y Consejos</a>
+                <a class="nav-link text-warning" href="{{ url_for('logout') }}">Salir</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <!-- Encabezado y filtros -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h2 class="mb-0 fw-bold">Indicadores de Gestión</h2>
+                <p class="text-muted mb-0">Periodo analizado: <strong>{{ etiqueta }}</strong></p>
+            </div>
+
+            <form method="GET" action="{{ url_for('indicadores') }}" class="d-flex flex-wrap gap-2 align-items-center">
+                <select name="periodo" id="periodoSelect" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                    <option value="mes" {% if periodo == 'mes' %}selected{% endif %}>Mensual</option>
+                    <option value="trimestre" {% if periodo == 'trimestre' %}selected{% endif %}>Trimestral</option>
+                    <option value="semestre" {% if periodo == 'semestre' %}selected{% endif %}>Semestral</option>
+                    <option value="anual" {% if periodo == 'anual' %}selected{% endif %}>Anual</option>
+                </select>
+
+                {% if periodo == 'mes' %}
+                <select name="valor" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                    {% set meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'] %}
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if valor == m %}selected{% endif %}>{{ meses[m-1] }}</option>
+                    {% endfor %}
+                </select>
+                {% elif periodo == 'trimestre' %}
+                <select name="valor" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                    {% for t in range(1, 5) %}
+                    <option value="{{ t }}" {% if valor == t %}selected{% endif %}>Trimestre {{ t }}</option>
+                    {% endfor %}
+                </select>
+                {% elif periodo == 'semestre' %}
+                <select name="valor" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                    <option value="1" {% if valor == 1 %}selected{% endif %}>Semestre 1</option>
+                    <option value="2" {% if valor == 2 %}selected{% endif %}>Semestre 2</option>
+                </select>
+                {% else %}
+                <input type="hidden" name="valor" value="1">
+                {% endif %}
+
+                <input type="number" name="anio" value="{{ anio }}" min="2023" max="2035" class="form-control form-control-sm" style="width: 90px;" onchange="this.form.submit()">
+                <button type="submit" class="btn btn-sm btn-primary">Filtrar</button>
+            </form>
+        </div>
+
+        <!-- Tarjetas de KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card kpi-card p-3 h-100">
+                    <div class="text-muted small">Cumplimiento Global</div>
+                    <div class="kpi-value {% if data.cumplimiento >= 85 %}text-success{% elif data.cumplimiento >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                        {{ data.cumplimiento }}%
+                    </div>
+                    <div class="small text-muted">{{ data.realizadas }} de {{ data.total }} realizadas</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card kpi-card p-3 h-100">
+                    <div class="text-muted small">Beneficiarios Atendidos</div>
+                    <div class="kpi-value text-primary">{{ data.beneficiarios_total }}</div>
+                    <div class="small text-muted">Prom. {{ data.promedio_benef }} por actividad</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card kpi-card p-3 h-100">
+                    <div class="text-muted small">Actividades Vencidas</div>
+                    <div class="kpi-value {% if data.vencidas > 0 %}text-danger{% else %}text-success{% endif %}">
+                        {{ data.vencidas }}
+                    </div>
+                    <div class="small text-muted">Programadas sin cierre</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card kpi-card p-3 h-100">
+                    <div class="text-muted small">Tasa de Suspensión</div>
+                    <div class="kpi-value {% if data.tasa_suspension > 10 %}text-danger{% else %}text-secondary{% endif %}">
+                        {{ data.tasa_suspension }}%
+                    </div>
+                    <div class="small text-muted">{{ data.suspendidas }} suspendida(s)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Consejos Automáticos -->
+        <div class="card kpi-card mb-4">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3">💡 Diagnóstico y Consejos de Gestión</h5>
+                {% for consejo in data.consejos %}
+                    <div class="consejo-item">{{ consejo }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card kpi-card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold mb-3">Desempeño por Sede / Complejo</h6>
+                        <canvas id="chartSedes" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card kpi-card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold mb-3">Cumplimiento por Programa (%)</h6>
+                        <canvas id="chartProgramas" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla detalle por sede -->
+        <div class="card kpi-card">
+            <div class="card-body">
+                <h6 class="card-title fw-bold mb-3">Detalle de Indicadores por Sede</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sede</th>
+                                <th class="text-center">Total</th>
+                                <th class="text-center">Realizadas</th>
+                                <th class="text-center">Suspendidas</th>
+                                <th class="text-center">Vencidas</th>
+                                <th class="text-center">Beneficiarios</th>
+                                <th class="text-center">Cumplimiento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in data.por_sede %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.sede }}</td>
+                                <td class="text-center">{{ s.total }}</td>
+                                <td class="text-center text-success fw-semibold">{{ s.realizadas }}</td>
+                                <td class="text-center text-secondary">{{ s.suspendidas }}</td>
+                                <td class="text-center {% if s.vencidas > 0 %}text-danger fw-bold{% endif %}">{{ s.vencidas }}</td>
+                                <td class="text-center">{{ s.benef }}</td>
+                                <td class="text-center">
+                                    <span class="badge {% if s.cumplimiento >= 85 %}bg-success{% elif s.cumplimiento >= 60 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                        {{ s.cumplimiento }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Sin datos para este periodo.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sedesData = {{ data.por_sede | tojson }};
+        const progData = {{ data.por_programa | tojson }};
+
+        // Gráfico de barras apiladas por sede
+        if (sedesData.length > 0) {
+            const ctxSedes = document.getElementById('chartSedes').getContext('2d');
+            new Chart(ctxSedes, {
+                type: 'bar',
+                data: {
+                    labels: sedesData.map(s => s.sede),
+                    datasets: [
+                        {
+                            label: 'Realizadas',
+                            data: sedesData.map(s => s.realizadas),
+                            backgroundColor: '#198754'
+                        },
+                        {
+                            label: 'Suspendidas',
+                            data: sedesData.map(s => s.suspendidas),
+                            backgroundColor: '#6c757d'
+                        },
+                        {
+                            label: 'Pendientes / Vencidas',
+                            data: sedesData.map(s => s.total - s.realizadas - s.suspendidas),
+                            backgroundColor: '#ffc107'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Gráfico horizontal de cumplimiento por programa
+        if (progData.length > 0) {
+            const ctxProg = document.getElementById('chartProgramas').getContext('2d');
+            new Chart(ctxProg, {
+                type: 'bar',
+                data: {
+                    labels: progData.map(p => p.programa),
+                    datasets: [{
+                        label: '% Cumplimiento',
+                        data: progData.map(p => p.cumplimiento),
+                        backgroundColor: progData.map(p =>
+                            p.cumplimiento >= 85 ? '#198754' :
+                            p.cumplimiento >= 60 ? '#ffc107' : '#dc3545'
+                        )
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    scales: {
+                        x: { min: 0, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
